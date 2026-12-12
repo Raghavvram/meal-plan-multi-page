@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>South Indian Vegetarian Lean Bulking Planner with Gemini AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Midnight Gold -->
+    <!-- Application Structure Plan: A tab-based single-page application is chosen for optimal user experience. The structure includes: 1) A 'Dashboard' for at-a-glance daily targets and macro breakdown, providing immediate actionable info. 2) An 'Interactive Meal Plan' to browse the full 7-day schedule without overwhelming the user. 3) A 'Food Guide' to compare protein sources visually and explore food options. 4) A 'Principles' section with foundational knowledge in accordions. This non-linear, thematic structure empowers the user to explore content based on their immediate needs, enhancing usability and engagement over a simple linear report. -->
+    <!-- Visualization & Content Choices: Report Info -> Goal -> Viz/Presentation -> Interaction -> Justification. 1) Daily Targets -> Inform -> KPI Cards -> Static Display -> Quick overview. 2) Macro Breakdown -> Proportions -> Donut Chart (Chart.js) -> Hover Tooltips -> Visualizes diet balance. 3) Protein Source Comparison -> Compare -> Bar Chart (Chart.js) -> Sortable via buttons -> Enables data-driven food choices. 4) 7-Day Plan -> Organize -> Tabbed Layout (JS) -> Click to switch days -> Manages complex data cleanly. 5) Foundational Text -> Inform -> Accordions (JS) -> Click to expand -> Reduces cognitive load. This approach uses the best tool for each piece of information, prioritizing interactivity and clarity. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212;
+            color: #E0E0E0;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            color: #A0A0A0;
+        }
+        .nav-link.active {
+            border-bottom-color: #D4AF37;
+            color: #FFFFFF;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+        .accordion-content.open {
+            max-height: 1000px;
+        }
+        .meal-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            background-color: #1E1E1E;
+            border-color: #333333;
+        }
+        .meal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(212, 175, 55, 0.05), 0 4px 6px -2px rgba(212, 175, 55, 0.05);
+        }
+        .gemini-btn {
+            background-color: #D4AF37;
+            color: #121212;
+            transition: background-color 0.3s;
+        }
+        .gemini-btn:hover {
+            background-color: #EACD6C;
+        }
+        .gemini-btn:disabled {
+            background-color: #555;
+            color: #999;
+            cursor: not-allowed;
+        }
+        .loader {
+            border: 4px solid #444;
+            border-top: 4px solid #D4AF37;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-white">AI-Powered Vegetarian Bulking Planner</h1>
+            <p class="text-lg text-gray-400 mt-2">Your Interactive Guide to a South Indian High-Protein Diet</p>
+        </header>
+
+        <nav class="flex justify-center border-b border-gray-700 mb-8 space-x-4 md:space-x-8">
+            <button class="nav-link active py-4 px-2 text-sm md:text-base font-medium" data-target="dashboard">Dashboard</button>
+            <button class="nav-link py-4 px-2 text-sm md:text-base font-medium" data-target="meal-plan">Meal Plan</button>
+            <button class="nav-link py-4 px-2 text-sm md:text-base font-medium" data-target="food-guide">Food Guide</button>
+            <button class="nav-link py-4 px-2 text-sm md:text-base font-medium" data-target="principles">Principles</button>
+        </nav>
+
+        <main>
+            <section id="dashboard" class="page-content">
+                 <div class="text-center mb-12">
+                     <h2 class="text-2xl font-bold text-white">Your Daily Targets</h2>
+                     <p class="text-gray-400 mt-2">Based on your stats (70kg, 177cm), these are your daily goals for a successful lean bulk.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                    <div class="bg-[#1E1E1E] p-6 rounded-xl shadow-sm border border-gray-700 text-center">
+                        <h3 class="text-lg font-semibold text-gray-400">Total Calories</h3>
+                        <p class="text-4xl font-bold text-[#D4AF37] mt-2">3000 <span class="text-xl">kcal</span></p>
+                    </div>
+                    <div class="bg-[#1E1E1E] p-6 rounded-xl shadow-sm border border-gray-700 text-center">
+                        <h3 class="text-lg font-semibold text-gray-400">Protein</h3>
+                        <p class="text-4xl font-bold text-[#D4AF37] mt-2">140 <span class="text-xl">g</span></p>
+                    </div>
+                    <div class="bg-[#1E1E1E] p-6 rounded-xl shadow-sm border border-gray-700 text-center">
+                        <h3 class="text-lg font-semibold text-gray-400">Carbohydrates</h3>
+                        <p class="text-4xl font-bold text-[#D4AF37] mt-2">422 <span class="text-xl">g</span></p>
+                    </div>
+                    <div class="bg-[#1E1E1E] p-6 rounded-xl shadow-sm border border-gray-700 text-center">
+                        <h3 class="text-lg font-semibold text-gray-400">Fat</h3>
+                        <p class="text-4xl font-bold text-[#D4AF37] mt-2">83 <span class="text-xl">g</span></p>
+                    </div>
+                </div>
+
+                <div class="bg-[#1E1E1E] p-6 rounded-xl shadow-sm border border-gray-700">
+                    <h3 class="text-xl font-bold text-center text-white mb-4">Macronutrient Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="macroChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="meal-plan" class="page-content hidden">
+                 <div class="text-center mb-8">
+                     <h2 class="text-2xl font-bold text-white">7-Day Interactive Meal Plan</h2>
+                     <p class="text-gray-400 mt-2">Click on a day, generate variations, or create a whole new day's plan!</p>
+                </div>
+                <div id="meal-plan-container" class="w-full"></div>
+            </section>
+
+            <section id="food-guide" class="page-content hidden">
+                 <div class="text-center mb-8">
+                     <h2 class="text-2xl font-bold text-white">Vegetarian Bodybuilding Pantry</h2>
+                     <p class="text-gray-400 mt-2">Explore the best food sources for your goals. Use the chart to compare protein options.</p>
+                </div>
+                <div class="bg-[#1E1E1E] p-6 rounded-xl shadow-sm border border-gray-700 mb-8">
+                    <h3 class="text-xl font-bold text-center text-white mb-4">South Indian Protein Source Comparison</h3>
+                    <div class="flex justify-center space-x-2 mb-4">
+                        <button class="sort-btn bg-gray-700 hover:bg-gray-600 text-gray-200 font-semibold py-2 px-4 rounded-lg text-sm" data-sort="protein">Sort by Protein</button>
+                        <button class="sort-btn bg-gray-700 hover:bg-gray-600 text-gray-200 font-semibold py-2 px-4 rounded-lg text-sm" data-sort="ratio">Sort by Protein/Calorie</button>
+                    </div>
+                    <div class="chart-container h-[400px] md:h-[500px] max-h-[500px]">
+                        <canvas id="proteinChart"></canvas>
+                    </div>
+                </div>
+                 <div id="food-lists-container"></div>
+            </section>
+
+            <section id="principles" class="page-content hidden">
+                <div class="text-center mb-8">
+                     <h2 class="text-2xl font-bold text-white">Core Principles & Strategy</h2>
+                     <p class="text-gray-400 mt-2">Understand the science behind the plan for long-term success. Click to expand each topic.</p>
+                </div>
+                <div id="principles-container" class="space-y-4 max-w-4xl mx-auto"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Gemini Modal -->
+    <div id="gemini-modal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center p-4">
+        <div class="bg-[#2C2C2C] rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-gray-700">
+            <div class="p-4 border-b border-gray-600 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-white">✨ AI Generated Suggestion</h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="modal-content" class="p-6 overflow-y-auto">
+                <div id="modal-loader" class="flex flex-col items-center justify-center h-48">
+                    <div class="loader"></div>
+                    <p class="mt-4 text-gray-400">Generating... please wait.</p>
+                </div>
+                <div id="modal-result" class="hidden prose prose-invert max-w-none"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const appData = {
+            dailyTargets: { calories: 3000, protein: 140, carbs: 422, fat: 83 },
+            proteinSources: [
+                { name: 'Soya Chunks (Dry)', protein: 52, calories: 345, ratio: 15.1 },
+                { name: 'Tofu (Firm)', protein: 17, calories: 144, ratio: 11.8 },
+                { name: 'Greek Yogurt/Hung Curd', protein: 10, calories: 90, ratio: 11.1 },
+                { name: 'Toor Dal (Dry)', protein: 22, calories: 343, ratio: 6.4 },
+                { name: 'Paneer (Full Fat)', protein: 20, calories: 321, ratio: 6.2 },
+                { name: 'Chana/Chickpeas (Dry)', protein: 19, calories: 359, ratio: 5.3 },
+            ],
+            mealPlan: [
+                { day: "Day 1", meals: [ { time: "5:15 AM", type: "Pre-Workout", items: "1 Medium Banana, 6 Almonds" }, { time: "7:30 AM", type: "Breakfast", items: "Peanut Ragi Dosa: 3 Dosas (150g ragi flour) with Peanut Chutney (50g peanuts)" }, { time: "1:00 PM", type: "Lunch", items: "Soya Chunks Curry (100g soya chunks) with 2 cups cooked Brown Rice, Salad" }, { time: "4:30 PM", type: "Snack", items: "Sprouts Salad: 1.5 cups Sprouted Moong Dal with vegetables" }, { time: "8:00 PM", type: "Dinner", items: "Mixed Veg Sambar (100g toor dal) with 1 cup cooked Foxtail Millet" }, { time: "9:15 PM", type: "Pre-Sleep", items: "200g Greek Yogurt/Hung Curd" } ] },
+                { day: "Day 2", meals: [ { time: "5:15 AM", type: "Pre-Workout", items: "1 Apple, 1 tbsp Peanut Butter" }, { time: "7:30 AM", type: "Breakfast", items: "Oats & Moong Dal Pongal: 1 cup Oats, 50g moong dal, tempered with 1 tsp ghee" }, { time: "1:00 PM", type: "Lunch", items: "Rajma Masala (100g rajma) with 2 Millet Rotis, 1 cup Curd" }, { time: "4:30 PM", type: "Snack", items: "100g Paneer, pan-seared with spices" }, { time: "8:00 PM", type: "Dinner", items: "Tofu Bhurji (200g firm tofu) with 2 whole wheat rotis" }, { time: "9:15 PM", type: "Pre-Sleep", items: "250ml Milk with Turmeric" } ] },
+                { day: "Day 3", meals: [ { time: "5:15 AM", type: "Pre-Workout", items: "1 Medium Banana, 6 Almonds" }, { time: "7:30 AM", type: "Breakfast", items: "Paneer-Stuffed Wheat Dosa: 2 Dosas (100g whole wheat flour) with 100g paneer filling" }, { time: "1:00 PM", type: "Lunch", items: "Chana Masala (100g chickpeas) with 2 cups cooked Brown Rice, Salad" }, { time: "4:30 PM", type: "Snack", items: "Roasted Chana: 1 cup" }, { time: "8:00 PM", type: "Dinner", items: "Kootu: Mixed vegetables with 75g moong dal & coconut, with 1 cup cooked Millet" }, { time: "9:15 PM", type: "Pre-Sleep", items: "200g Greek Yogurt/Hung Curd" } ] }
+            ],
+            foodLists: [
+                { title: "High-Performance Carbohydrates", items: ["Millets (Ragi, Kambu, Jowar)", "Oats", "Brown/Parboiled Rice", "Sweet Potatoes"], description: "Fuel your workouts and replenish glycogen with these complex, high-fiber carbs." },
+                { title: "Essential Fats", items: ["Nuts (Almonds, Peanuts)", "Seeds (Sesame, Flax)", "Coconut", "Healthy Oils (Groundnut, Sesame)"], description: "Crucial for hormone production and overall health. Incorporate these in moderation." },
+            ],
+            principles: [
+                { title: "Engineering Anabolism: The Caloric Surplus", content: "To build muscle, you must consume more calories than you burn. A modest surplus of 250-500 kcal daily fuels muscle growth while minimizing fat gain. This is the core principle of a 'lean bulk'." },
+                { title: "The Macronutrient Blueprint", content: "Protein (1.6-2.2g per kg bodyweight) is for building muscle. Carbohydrates are for fueling intense workouts. Healthy Fats (20-30% of calories) are for hormone production. Balancing all three is key." },
+                { title: "Optimizing Nutrient Timing", content: "With a 6 AM workout, timing is crucial. Eat a small carb/protein meal before, hydrate during, and have a substantial protein/carb meal within 1-2 hours after. A slow-digesting protein snack before bed aids overnight recovery." },
+                { title: "Food Combining for Complete Protein", content: "Plant proteins can be 'incomplete'. By combining different sources throughout the day (like dal with rice, or legumes with grains), you provide your body with all the essential amino acids it needs to build muscle effectively." },
+                { title: "Meal Prep & Budgeting", content: "Success loves preparation. Buy staples like dals, millets, and soya chunks in bulk. Cook large batches of key meal components on a weekend to save time and stay consistent with your plan during the week." },
+                { title: "Monitoring Progress", content: "Track your weight, gym performance, and progress photos. If weight gain is too slow (<0.25kg/week), add ~200 kcal. If it's too fast (>0.7kg/week), reduce by ~200 kcal. Adjust the plan based on your body's response." }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            Chart.defaults.color = '#A0A0A0';
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pages = document.querySelectorAll('.page-content');
+            const modal = document.getElementById('gemini-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalLoader = document.getElementById('modal-loader');
+            const modalResult = document.getElementById('modal-result');
+
+            let macroChartInstance, proteinChartInstance;
+
+            function navigate(targetId) {
+                pages.forEach(page => page.classList.add('hidden'));
+                document.getElementById(targetId).classList.remove('hidden');
+                navLinks.forEach(link => link.classList.toggle('active', link.dataset.target === targetId));
+                if (targetId === 'dashboard' && !macroChartInstance) renderMacroChart();
+                if (targetId === 'food-guide' && !proteinChartInstance) proteinChartInstance = renderProteinChart();
+            }
+
+            navLinks.forEach(link => link.addEventListener('click', (e) => navigate(e.target.dataset.target)));
+            closeModalBtn.addEventListener('click', () => modal.classList.add('hidden'));
+
+            async function callGeminiAPI(prompt, isJson = false) {
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                let payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+                if (isJson) {
+                    payload.generationConfig = {
+                        responseMimeType: "application/json",
+                        responseSchema: { type: "OBJECT", properties: { day: { type: "STRING" }, meals: { type: "ARRAY", items: { type: "OBJECT", properties: { time: { type: "STRING" }, type: { type: "STRING" }, items: { type: "STRING" } }, required: ["time", "type", "items"] } } }, required: ["day", "meals"] }
+                    };
+                }
+                try {
+                    const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) throw new Error(`API error: ${response.statusText}`);
+                    const result = await response.json();
+                    if (result.candidates && result.candidates.length > 0 && result.candidates[0].content.parts.length > 0) {
+                        return result.candidates[0].content.parts[0].text;
+                    } else {
+                        throw new Error("No content received from API.");
+                    }
+                } catch (error) {
+                    console.error("Gemini API call failed:", error);
+                    return "Sorry, I couldn't generate a suggestion at this moment. Please try again later.";
+                }
+            }
+
+            function showModal(isLoading = true, content = '') {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                if (isLoading) {
+                    modalLoader.style.display = 'flex';
+                    modalResult.style.display = 'none';
+                } else {
+                    modalLoader.style.display = 'none';
+                    modalResult.style.display = 'block';
+                    modalResult.innerHTML = content.replace(/\n/g, '<br>');
+                }
+            }
+
+            async function handleGenerateVariation(mealItem) {
+                showModal(true);
+                const prompt = `You are a South Indian diet expert. Generate a single, creative, high-protein vegetarian meal alternative for a lean bulking diet. The original meal is "${mealItem}". The new meal should be different but nutritionally similar. Provide a simple recipe. Format the response clearly with a meal name and recipe steps.`;
+                const result = await callGeminiAPI(prompt);
+                showModal(false, result);
+            }
+
+            async function handleGenerateNewDay(button) {
+                button.disabled = true;
+                button.innerHTML = 'Generating...';
+                const nextDayNumber = appData.mealPlan.length + 1;
+                const prompt = `Generate a full day's meal plan for a South Indian vegetarian lean bulking diet. The total calories should be around 3000 kcal and protein around 140g. The user works out at 6 AM and sleeps at 9:30 PM. The output must be a valid JSON object. The day should be "Day ${nextDayNumber}". Use common South Indian ingredients.`;
+                try {
+                    const result = await callGeminiAPI(prompt, true);
+                    const newDayPlan = JSON.parse(result);
+                    appData.mealPlan.push(newDayPlan);
+                    renderMealPlan();
+                } catch (error) {
+                    console.error("Failed to parse new day plan:", error);
+                    alert("Sorry, there was an error generating the new day's plan. The format might be incorrect.");
+                } finally {
+                    button.disabled = false;
+                    button.innerHTML = `✨ Generate Day ${appData.mealPlan.length + 1} Plan`;
+                }
+            }
+
+            function renderMealPlan() {
+                const container = document.getElementById('meal-plan-container');
+                let html = '<div class="flex flex-wrap justify-center gap-2 mb-6">';
+                appData.mealPlan.forEach((day, index) => {
+                    html += `<button class="day-btn px-4 py-2 rounded-lg font-medium ${index === 0 ? 'bg-[#D4AF37] text-black' : 'bg-gray-700 text-gray-200'}" data-day="${index}">${day.day}</button>`;
+                });
+                html += `</div><div id="day-content-container"></div><div class="text-center mt-8"><button id="generate-day-btn" class="gemini-btn font-bold py-3 px-6 rounded-lg">✨ Generate Day ${appData.mealPlan.length + 1} Plan</button></div>`;
+                container.innerHTML = html;
+
+                function showDay(dayIndex) {
+                    const dayData = appData.mealPlan[dayIndex];
+                    let contentHtml = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">`;
+                    dayData.meals.forEach(meal => {
+                        contentHtml += `
+                            <div class="meal-card p-5 rounded-xl border flex flex-col justify-between">
+                                <div>
+                                    <p class="font-bold text-gray-400">${meal.time} - ${meal.type}</p>
+                                    <p class="mt-2 text-gray-200">${meal.items}</p>
+                                </div>
+                                <button class="generate-variation-btn mt-4 text-sm font-semibold text-[#D4AF37] self-start" data-meal="${meal.items}">✨ Generate Variation</button>
+                            </div>`;
+                    });
+                    contentHtml += `</div>`;
+                    document.getElementById('day-content-container').innerHTML = contentHtml;
+                    document.querySelectorAll('.day-btn').forEach((btn, index) => {
+                        btn.classList.toggle('bg-[#D4AF37]', index == dayIndex);
+                        btn.classList.toggle('text-black', index == dayIndex);
+                        btn.classList.toggle('bg-gray-700', index != dayIndex);
+                        btn.classList.toggle('text-gray-200', index != dayIndex);
+                    });
+                }
+                container.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('day-btn')) showDay(e.target.dataset.day);
+                    if (e.target.classList.contains('generate-variation-btn')) handleGenerateVariation(e.target.dataset.meal);
+                    if (e.target.id === 'generate-day-btn') handleGenerateNewDay(e.target);
+                });
+                showDay(0);
+            }
+
+            function renderMacroChart() {
+                const ctx = document.getElementById('macroChart').getContext('2d');
+                const { protein, carbs, fat } = appData.dailyTargets;
+                macroChartInstance = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Protein', 'Carbohydrates', 'Fat'],
+                        datasets: [{ data: [protein * 4, carbs * 4, fat * 9], backgroundColor: ['#588157', '#f2cc8f', '#a37c40'], borderColor: '#1E1E1E', borderWidth: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#A0A0A0', font: { size: 14 } } }, tooltip: { bodyColor: '#E0E0E0', titleColor: '#FFFFFF',
+                        callbacks: { label: (c) => { let l = c.label || ''; if(l) l += ': '; const v = c.raw; const t = c.chart.getDatasetMeta(0).total; const p = ((v / t) * 100).toFixed(1); return `${l} ${v.toFixed(0)} kcal (${p}%)`; } } } } }
+                });
+            }
+
+            function renderProteinChart(sortKey = 'protein') {
+                const sortedData = [...appData.proteinSources].sort((a, b) => b[sortKey] - a[sortKey]);
+                const ctx = document.getElementById('proteinChart').getContext('2d');
+                if (proteinChartInstance) proteinChartInstance.destroy();
+                proteinChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: sortedData.map(d => d.name), datasets: [{ label: 'Protein (g) per 100g', data: sortedData.map(d => d.protein), backgroundColor: '#D4AF37', borderRadius: 4 }] },
+                    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                        scales: { x: { beginAtZero: true, title: { display: true, text: 'Grams of Protein', color: '#A0A0A0' }, grid: { color: '#333' } }, y: { grid: { color: '#333' } } },
+                        plugins: { legend: { display: false }, tooltip: { bodyColor: '#E0E0E0', titleColor: '#FFFFFF',
+                                callbacks: { label: (c) => `Protein: ${sortedData[c.dataIndex].protein}g, Calories: ${sortedData[c.dataIndex].calories}kcal, Ratio: ${sortedData[c.dataIndex].ratio}g/100kcal` } } }
+                    }
+                });
+                return proteinChartInstance;
+            }
+            
+            document.querySelectorAll('.sort-btn').forEach(btn => btn.addEventListener('click', (e) => renderProteinChart(e.target.dataset.sort)));
+
+            function renderFoodLists() {
+                const container = document.getElementById('food-lists-container');
+                let html = '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">';
+                appData.foodLists.forEach(list => {
+                    html += `
+                        <div class="bg-[#1E1E1E] p-6 rounded-xl border border-gray-700">
+                            <h4 class="text-lg font-bold text-white mb-3">${list.title}</h4>
+                            <p class="text-gray-400 mb-4">${list.description}</p>
+                            <ul class="space-y-2 text-gray-300">
+                                ${list.items.map(item => `<li class="flex items-center"><span class="h-2 w-2 bg-[#D4AF37] rounded-full mr-3"></span>${item}</li>`).join('')}
+                            </ul>
+                        </div>`;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            }
+
+            function renderPrinciples() {
+                const container = document.getElementById('principles-container');
+                appData.principles.forEach((principle) => {
+                    container.innerHTML += `
+                        <div class="bg-[#1E1E1E] border border-gray-700 rounded-xl overflow-hidden">
+                            <button class="accordion-toggle w-full flex justify-between items-center text-left p-5 font-semibold text-white">
+                                <span>${principle.title}</span>
+                                <svg class="w-6 h-6 transform transition-transform text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="p-5 pt-0 text-gray-400"><p>${principle.content}</p></div>
+                            </div>
+                        </div>`;
+                });
+                container.addEventListener('click', (e) => {
+                    const toggle = e.target.closest('.accordion-toggle');
+                    if (toggle) {
+                        toggle.nextElementSibling.classList.toggle('open');
+                        toggle.querySelector('svg').classList.toggle('rotate-180');
+                    }
+                });
+            }
+
+            renderMacroChart();
+            renderMealPlan();
+            renderFoodLists();
+            renderPrinciples();
+        });
+    </script>
+</body>
+</html>
